@@ -1,0 +1,28 @@
+@media screen {
+ :root{--bg:#eef2f7;--surface:#fff;--border:#dbe3ef;--border-dark:#cbd6e5;--border-light:#e4eaf3;--text:#1c2a40;--muted:#6d7c92;--accent:#2f57c4;--accent-hover:#2548ac;--radius:13px}
+ body{background:#eef2f7;color:#1c2a40;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5}
+ .topbar{position:static;max-width:1390px;margin:0 auto;padding:16px 24px 12px;border:0;background:transparent;gap:12px}
+ .brand{display:none}.tabs-bar{background:#fff;border:1px solid #dbe3ef;border-radius:11px;padding:4px;gap:4px}
+ .tab-btn{border:0;border-radius:8px;color:#66768b;padding:10px 15px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:650}
+ .tab-btn.active{background:#edf4ff;color:#2f57c4}.tab-btn:hover{background:#f4f7fc}
+ .main-layout{max-width:1390px;padding:12px 24px 36px;grid-template-columns:400px minmax(0,1fr);gap:22px}
+ .left-column,.right-column,.panel{min-width:0}.form-row{grid-template-columns:repeat(2,minmax(0,1fr))}.form-row-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .panel{border-color:#dbe3ef;border-radius:13px;box-shadow:0 3px 14px #263e6310;padding:20px;margin-bottom:18px}
+ .panel-title{font-size:16px;letter-spacing:-.25px;text-transform:none;color:#1c2a40;border-bottom-color:#edf0f5;padding-bottom:13px}
+ .form-group label{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:#46566c}
+ .form-control{border:1px solid #d9e0ea;border-radius:8px;padding:10px 12px;color:#1c2a40;background:#fff;font-size:14px;min-width:0;max-width:100%}
+ .form-control:focus{border-color:#6398ec;outline:2px solid #6398ec33;outline-offset:1px}
+ .btn{border-radius:8px;padding:10px 15px;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;line-height:1.5}
+ .btn-primary{background:#2f57c4;border-color:#2f57c4}.btn-primary:hover{background:#2548ac;border-color:#2548ac}
+ .btn-outline,.btn-danger-outline{border-color:#d9e1eb}.btn-sm{padding:6px 10px;font-size:12px}
+ .segment-group{background:#f4f7fc;border-color:#dbe3ef;border-radius:9px;padding:3px;gap:3px}
+ .segment-btn{border:0;border-radius:6px;text-transform:none;letter-spacing:0;font-weight:600}.segment-btn.active{background:#2f57c4;color:white}
+ .queue-item{border-color:#e1e6ee;border-radius:9px;background:#f9fbfe}.queue-item-name{color:#1c2a40}
+ .qty-btn,.del-btn{border-radius:6px;border-color:#d9e1eb}.brand-chip,.pill{border-radius:6px;border-color:#dbe3ef}
+ .live-preview-wrapper,.unit-preview-box{border-color:#dbe3ef;border-radius:10px;background:#f8faff}.live-preview-wrapper{overflow:auto}
+ .sheet-toolbar{border-color:#dbe3ef;background:#fff;border-radius:12px 12px 0 0;padding:12px 15px}
+ .sheet-scroll-container{border-color:#dbe3ef;border-radius:0 0 12px 12px;background:#e6ecf4;max-width:100%;overflow:auto}
+ .toast-bar{border:0;border-radius:10px;background:#173466;font-weight:500;letter-spacing:0}
+ @media(max-width:1100px){.main-layout{grid-template-columns:minmax(0,1fr)}}
+ @media(max-width:600px){.topbar{padding:12px}.main-layout{padding:8px 12px 24px}.panel{padding:15px}.topbar-actions{width:100%}.tabs-bar{width:100%}.tab-btn{flex:1;padding:10px 8px}}
+}

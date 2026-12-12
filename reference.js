@@ -1,0 +1,1 @@
+window.refs530=new Map();window.last530=null;window.syncPrices530=()=>{};window.refreshCalibration560=()=>{};

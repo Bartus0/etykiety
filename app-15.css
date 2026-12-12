@@ -1,0 +1,11 @@
+
+.home-history-results small { color:#665668; font-size:11px; overflow-wrap:anywhere; }
+.home-history-results div { min-width:0; }
+.home-history-results strong { line-height:1.2; margin:2px 0; }
+.home-history-notice:empty, .home-current-session:has(#homeResults[hidden]) { display:none; }
+.home-history-notice { margin-top:5px; font-size:12px; }
+.home-current-session { margin-top:10px; padding-top:7px; width:100%; border-top:1px solid #ffffffc8; }
+.home-current-session #homeResults { gap:8px; margin:0 0 4px; }
+.home-current-session #homeResults div { display:flex; flex-wrap:wrap; align-items:baseline; gap:5px; padding:3px 6px; }
+.home-current-session #homeResults strong { font-size:15px; letter-spacing:0; }
+.home-current-session .home-session-note { font-size:12px; }

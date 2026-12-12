@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Etykiet i Promocji</title>
+  <link rel="stylesheet" href="etykiety-01.css">
+  <style id="dynamic-page-orientation">
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+    }
+  </style>
+<link rel="stylesheet" id="essentiali-screen-theme" href="etykiety-03.css"><link rel="stylesheet" href="etykiety-04.css"><link rel="stylesheet" id="essentiali-soft-ui" media="screen" href="etykiety-05.css">
+<link rel="stylesheet" id="glass-labels" media="screen" href="etykiety-06.css">
+<link rel="stylesheet" id="autoExpiryStyles" href="etykiety-07.css"></head>
+<body>
+
+  <!-- Górny pasek nawigacji -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>Generator Etykiet i Promocji</h1>
+    </div>
+
+    <nav class="tabs-bar" role="tablist">
+      <button type="button" class="tab-btn active" id="tabBtnLabels" onclick="switchTab('labels')">
+        Etykiety
+      </button>
+      <button type="button" class="tab-btn" id="tabBtnPromos" onclick="switchTab('promos')">
+        Promocje APK i Sklepowe
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-danger-outline" onclick="clearCurrentTab()">Wyczyść zakładkę</button>
+      <button type="button" class="btn btn-primary" onclick="printActiveTab()">Drukuj (Ctrl+P)</button>
+    </div>
+  </header>
+
+  <!-- Komunikat systemowy -->
+  <div id="toastBar" class="toast-bar" role="status" aria-live="polite"></div>
+
+  <!-- =========================================================================
+       ZAKŁADKA 1: ETYKIETY 60x45 mm
+       ========================================================================= -->
+  <section id="tabLabels" class="tab-content active">
+    <main class="main-layout">
+      <div class="left-column">
+        <div class="panel">
+          <h2 class="panel-title">Dodaj etykietę</h2><div class="auto-launch"><div><div class="auto-kicker">PRZECENA TERMINÓW</div><h3>Kreator automatyczny</h3><p>Skanuj EAN lub kod główny. Baza: 514 pozycji · ceny OLD i NEW.</p></div><button type="button" class="btn btn-primary" id="autoLaunch"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7V3h4m10 0h4v4M3 17v4h4m10 0h4v-4M7 7v10m3-10v10m4-10v10m3-10v10"/></svg> Automatyczny · przecena terminów</button></div>
+          <form id="labelForm" onsubmit="addLabelFromForm(event)">
+            <div class="form-group">
+              <label for="prodName">Nazwa produktu *</label>
+              <input type="text" id="prodName" class="form-control" required oninput="updateLiveLabelPreview()" />
+            </div>
+
+            <div class="form-group">
+              <label for="prodSize">Rozmiar etykiety</label>
+              <select id="prodSize" class="form-control" onchange="updateLiveLabelPreview()">
+                <option value="small">45 × 60 mm (mała)</option>
+                <option value="large">60 × 90 mm (duża)</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="prodPrice">Cena sprzedaży (zł) *</label>
+                <input type="number" id="prodPrice" class="form-control" step="0.01" min="0.01" required oninput="updateLiveLabelPreview()" />
+              </div>
+              <div class="form-group">
+                <label for="prodQty">Liczba sztuk / kopii *</label>
+                <input type="number" id="prodQty" class="form-control" min="1" max="500" required />
+              </div>
+            </div>
+
+            <div class="form-row-3">
+              <div class="form-group" style="grid-column: span 2;">
+                <label for="prodWeight">Waga lub objętość (opcjonalnie)</label>
+                <input type="number" id="prodWeight" class="form-control" step="any" min="0.001" oninput="updateLiveLabelPreview()" />
+              </div>
+              <div class="form-group">
+                <label for="prodUnit">Jednostka</label>
+                <select id="prodUnit" class="form-control" onchange="updateLiveLabelPreview()">
+                  <option value="g">g</option>
+                  <option value="kg">kg</option>
+                  <option value="ml">ml</option>
+                  <option value="l">l</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="unit-preview-box">
+              <span>Cena jednostkowa:</span>
+              <span id="liveUnitCalc">—</span>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Dodaj do arkusza</button>
+          </form>
+
+          <div class="live-preview-wrapper">
+            <div id="liveLabelPreviewContainer"></div>
+            <div class="live-preview-caption"><span id="liveLabelSizeCaption">Podgląd 1:1 (45 × 60 mm)</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel-title">
+            <span>Kolejka etykiet</span>
+            <span id="queueCountBadge" class="pill">0 poz.</span>
+          </h2>
+          <div id="queueList" class="queue-list" style="margin-top:0;"></div>
+        </div>
+      </div>
+
+      <div class="right-column">
+        <div class="panel sheet-toolbar">
+          <div class="stats-pills">
+            <span class="pill" id="statTotalLabels">Etykiet: 0</span>
+            <span class="pill" id="statTotalPages">Stron A4: 0</span>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+            <label class="checkbox-label">
+              <input type="checkbox" id="toggleCutLines" checked onchange="renderSheet()" />
+              Linie cięcia
+            </label>
+
+            <select id="orientationSelect" class="form-control" style="width:auto; padding:6px 10px; font-size:12px;" onchange="changeOrientation()">
+              <option value="portrait">A4 Pionowo</option>
+              <option value="landscape">A4 Poziomo</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="sheetContainer" class="sheet-scroll-container"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- =========================================================================
+       ZAKŁADKA 2: PROMOCJE APK I SKLEPOWE (ŚCIĄGAWKA PRZY KASIE)
+       ========================================================================= -->
+  <section id="tabPromos" class="tab-content">
+    <main class="main-layout">
+      <div class="left-column">
+
+        <!-- FORMULARZ 1: PROMOCJE Z APK -->
+        <div class="panel">
+          <h2 class="panel-title">
+            <span>1. Promocja z aplikacji (APK)</span>
+            <span id="apkCountBadge" class="pill">0 szt.</span>
+          </h2>
+          <form id="apkForm" onsubmit="addApkPromo(event)">
+            <div class="form-group">
+              <label>Typ promocji</label>
+              <div class="segment-group" id="apkTypeSegments">
+                <button type="button" class="segment-btn active" data-type="percent" onclick="setApkType('percent')">Rabat %</button>
+                <button type="button" class="segment-btn" data-type="bogo" onclick="setApkType('bogo')">1+1 Gratis</button>
+                <button type="button" class="segment-btn" data-type="onezl" onclick="setApkType('onezl')">Za 1 zł</button>
+                <button type="button" class="segment-btn" data-type="custom" onclick="setApkType('custom')">Własny</button>
+              </div>
+            </div>
+
+            <!-- Dynamiczne pola APK -->
+            <div id="apkFieldsPercent" class="form-group">
+              <label for="apkPercentVal">Wartość rabatu % *</label>
+              <input type="text" id="apkPercentVal" class="form-control" oninput="updateLiveApkPreview()" />
+            </div>
+
+            <div id="apkFieldsBogo" class="form-row" style="display:none;">
+              <div class="form-group">
+                <label for="apkBogoLayout">Układ *</label>
+                <input type="text" id="apkBogoLayout" class="form-control" oninput="updateLiveApkPreview()" />
+              </div>
+              <div class="form-group">
+                <label for="apkBogoLabel">Etykieta</label>
+                <input type="text" id="apkBogoLabel" class="form-control" oninput="updateLiveApkPreview()" />
+              </div>
+            </div>
+
+            <div id="apkFieldsOnezl" class="form-row" style="display:none;">
+              <div class="form-group">
+                <label for="apkOnezlPre">Dopisek *</label>
+                <input type="text" id="apkOnezlPre" class="form-control" oninput="updateLiveApkPreview()" />
+              </div>
+              <div class="form-group">
+                <label for="apkOnezlAmt">Kwota *</label>
+                <input type="text" id="apkOnezlAmt" class="form-control" oninput="updateLiveApkPreview()" />
+              </div>
+            </div>
+
+            <div id="apkFieldsCustom" class="form-row" style="display:none;">
+              <div class="form-group">
+                <label for="apkCustomMain">Główny napis *</label>
+                <input type="text" id="apkCustomMain" class="form-control" oninput="updateLiveApkPreview()" />
+              </div>
+              <div class="form-group">
+                <label for="apkCustomSub">Dopisek (opc.)</label>
+                <input type="text" id="apkCustomSub" class="form-control" oninput="updateLiveApkPreview()" />
+              </div>
+            </div>
+
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="apkBrand">Marka / produkt *</label>
+                <input type="text" id="apkBrand" class="form-control" required oninput="updateLiveApkPreview()" />
+              </div>
+              <div class="form-group">
+                <label for="apkUntil">Data ważności</label>
+                <input type="text" id="apkUntil" class="form-control" oninput="updateLiveApkPreview()" />
+              </div>
+              <div class="form-group">
+                <label for="apkNote">Uwaga</label>
+                <input type="text" id="apkNote" class="form-control" oninput="updateLiveApkPreview()" />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Dodaj promocję APK</button>
+          </form>
+
+          <div class="live-preview-wrapper">
+            <div id="liveApkPreviewContainer"></div>
+            <div class="live-preview-caption">Podgląd grupy APK</div>
+          </div>
+
+          <div id="apkQueueList" class="queue-list"></div>
+        </div>
+
+        <!-- FORMULARZ 2: POZIOMA PROMOCJA SKLEPOWA -->
+        <div class="panel">
+          <h2 class="panel-title">
+            <span>2. Promocja sklepowa (poziomy pasek)</span>
+            <span id="storePromoCountBadge" class="pill">0 szt.</span>
+          </h2>
+          <form id="storePromoForm" onsubmit="addStorePromo(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="spName">Nagłówek główny *</label>
+                <input type="text" id="spName" class="form-control" required oninput="updateLiveStorePreview()" />
+              </div>
+              <div class="form-group">
+                <label for="spSubtitle">Podtytuł</label>
+                <input type="text" id="spSubtitle" class="form-control" oninput="updateLiveStorePreview()" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="spSideNote">Dopisek przy ikonie (!) / Data ważności</label>
+              <input type="text" id="spSideNote" class="form-control" oninput="updateLiveStorePreview()" />
+            </div>
+
+            <div class="form-group">
+              <label>Typ oferty</label>
+              <div class="segment-group" id="spTypeSegments">
+                <button type="button" class="segment-btn active" data-type="percent" onclick="setStoreType('percent')">Rabat %</button>
+                <button type="button" class="segment-btn" data-type="bogo" onclick="setStoreType('bogo')">1+1 Gratis</button>
+                <button type="button" class="segment-btn" data-type="onezl" onclick="setStoreType('onezl')">Za 1 zł</button>
+                <button type="button" class="segment-btn" data-type="custom" onclick="setStoreType('custom')">Własny</button>
+              </div>
+            </div>
+
+            <!-- Dynamiczne pola oferty sklepowej -->
+            <div id="spFieldsPercent" class="form-group">
+              <label for="spPercentVal">Wartość rabatu % *</label>
+              <input type="text" id="spPercentVal" class="form-control" oninput="updateLiveStorePreview()" />
+            </div>
+
+            <div id="spFieldsBogo" class="form-row" style="display:none;">
+              <div class="form-group">
+                <label for="spBogoLayout">Układ *</label>
+                <input type="text" id="spBogoLayout" class="form-control" oninput="updateLiveStorePreview()" />
+              </div>
+              <div class="form-group">
+                <label for="spBogoLabel">Etykieta w ramce</label>
+                <input type="text" id="spBogoLabel" class="form-control" oninput="updateLiveStorePreview()" />
+              </div>
+            </div>
+
+            <div id="spFieldsOnezl" class="form-row" style="display:none;">
+              <div class="form-group">
+                <label for="spOnezlPre">Dopisek *</label>
+                <input type="text" id="spOnezlPre" class="form-control" oninput="updateLiveStorePreview()" />
+              </div>
+              <div class="form-group">
+                <label for="spOnezlAmt">Kwota *</label>
+                <input type="text" id="spOnezlAmt" class="form-control" oninput="updateLiveStorePreview()" />
+              </div>
+            </div>
+
+            <div id="spFieldsCustom" class="form-row" style="display:none;">
+              <div class="form-group">
+                <label for="spCustomMain">Główny napis *</label>
+                <input type="text" id="spCustomMain" class="form-control" oninput="updateLiveStorePreview()" />
+              </div>
+              <div class="form-group">
+                <label for="spCustomSub">Dopisek (opc.)</label>
+                <input type="text" id="spCustomSub" class="form-control" oninput="updateLiveStorePreview()" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="spCondMain">Warunek główny</label>
+                <input type="text" id="spCondMain" class="form-control" oninput="updateLiveStorePreview()" />
+              </div>
+              <div class="form-group">
+                <label for="spCondSub">Dopisek pod warunkiem</label>
+                <input type="text" id="spCondSub" class="form-control" oninput="updateLiveStorePreview()" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="spAllBrands" onchange="toggleAllBrandsMode()" />
+                Promocja obowiązuje NA WSZYSTKO
+              </label>
+            </div>
+
+            <div class="form-group" id="spBrandsInputGroup">
+              <label for="spBrandInput">Marki objęte promocją</label>
+              <div class="brand-input-row">
+                <input type="text" id="spBrandInput" class="form-control" onkeydown="if(event.key==='Enter'){event.preventDefault(); addTempBrand();}" />
+                <button type="button" class="btn btn-outline btn-sm" onclick="addTempBrand()">Dodaj</button>
+              </div>
+              <div id="tempBrandsChips" class="brand-chips"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Dodaj poziomy pasek sklepowy</button>
+          </form>
+
+          <div class="live-preview-wrapper">
+            <div class="strip-live-stage">
+              <div id="liveStorePreviewContainer" class="strip-live-scaler"></div>
+            </div>
+            <div class="live-preview-caption">Podgląd na żywo paska sklepowego (skalowany)</div>
+          </div>
+
+          <div id="storePromoQueueList" class="queue-list"></div>
+        </div>
+      </div>
+
+      <!-- Prawa kolumna: arkusz A4 (ściągawka przy kasie) -->
+      <div class="right-column">
+        <div class="panel sheet-toolbar">
+          <div class="stats-pills">
+            <span class="pill" id="statApkCount">APK: 0</span>
+            <span class="pill" id="statStorePromoCount">Paski sklepowe: 0</span>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label for="stripHeightSelect" style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--muted);">Wysokość paska:</label>
+            <select id="stripHeightSelect" class="form-control" style="width:auto; padding:6px 10px; font-size:12px;" onchange="changeStripHeight()">
+              <option value="h-42">42 mm</option>
+              <option value="h-47" selected>47 mm</option>
+              <option value="h-52">52 mm</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="promoSheetContainer" class="sheet-scroll-container"></div>
+      </div>
+    </main>
+  </section>
+
+  <script src="etykiety-01.js"></script>
+<script src="etykiety-02.js"></script><dialog id="autoExpiryDialog" class="auto-dialog" aria-labelledby="autoExpiryTitle">
+ <div class="auto-head"><div class="auto-icon" aria-hidden="true">▥</div><div><div class="auto-kicker">ESSENTIALI · ETYKIETY</div><h2 id="autoExpiryTitle">Automatyczny kreator przeceny terminów</h2><p>Skanuj produkty i przygotuj etykiety z przypisaną ceną NEW.</p></div><button type="button" class="auto-close" id="autoClose" aria-label="Zamknij kreator">×</button></div>
+ <div class="auto-body">
+ <div class="auto-scan-panel"><form id="autoScanForm" autocomplete="off"><label for="autoScanInput">Kod EAN / kod główny</label><div class="auto-scan-row"><input id="autoScanInput" class="form-control" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Zeskanuj kod lub wpisz ręcznie" aria-describedby="autoScanHint"><button class="btn btn-primary" type="submit">Dodaj kod</button></div><p id="autoScanHint">Datalogic USB HID: po skanie Enter lub Tab dodaje produkt i pozostawia kursor w tym polu. Shift+Tab umożliwia nawigację klawiaturą.</p></form><div id="autoStatus" class="auto-status" role="status" aria-live="polite">Gotowy do skanowania.</div><div id="autoChoices" class="auto-choices" hidden></div></div>
+ <div class="auto-metrics"><div><span>Pozycje</span><strong id="autoRows">0</strong></div><div><span>Etykiety</span><strong id="autoCopies">0</strong></div><div><span>Do uzupełnienia</span><strong id="autoPending">0</strong></div></div>
+ <div class="auto-list-head"><h3>Zeskanowane produkty</h3><div class="auto-list-actions"><button type="button" class="btn btn-outline" id="autoResume">Wróć do skanowania</button> <button type="button" class="btn btn-outline" id="autoClear">Wyczyść listę</button></div></div>
+ <div id="autoList" class="auto-list"></div>
+ </div>
+ <div class="auto-footer"><div><strong id="autoFooterCount">0 etykiet</strong><small>Import dopisuje pozycje do istniejącego arkusza. Zmiany rozmiaru i liczby kopii są zachowane.</small></div><button type="button" class="btn btn-primary" id="autoImport" disabled>Importuj do etykiet</button></div>
+</dialog>
+<dialog id="labelEditDialog" class="auto-dialog auto-edit-dialog" aria-labelledby="labelEditTitle">
+ <div class="auto-head"><div class="auto-icon" aria-hidden="true">✎</div><div><div class="auto-kicker">ESSENTIALI · ETYKIETY</div><h2 id="labelEditTitle">Edytuj etykietę</h2><p id="labelEditCode"></p></div><button type="button" class="auto-close" id="labelEditClose" aria-label="Zamknij edycję">×</button></div>
+ <form id="labelEditForm"><div class="auto-body"><div class="form-group"><label for="labelEditName">Nazwa produktu</label><input id="labelEditName" class="form-control" required></div><div class="form-row"><div class="form-group"><label for="labelEditPrice">Cena (zł)</label><input id="labelEditPrice" type="number" min="0.01" step="0.01" required class="form-control"></div><div class="form-group"><label for="labelEditQty">Kopie</label><input id="labelEditQty" type="number" min="1" max="500" step="1" required class="form-control"></div></div><div class="form-group"><label for="labelEditSize">Rozmiar etykiety</label><select id="labelEditSize" class="form-control"><option value="small">45 × 60 mm (mała)</option><option value="large">60 × 90 mm (duża)</option></select></div><div class="form-row"><div class="form-group"><label for="labelEditWeight">Waga / objętość (opcjonalnie)</label><input id="labelEditWeight" type="number" min="0.001" step="any" class="form-control"></div><div class="form-group"><label for="labelEditUnit">Jednostka</label><select id="labelEditUnit" class="form-control"><option>g</option><option>kg</option><option>ml</option><option>l</option></select></div></div></div><div class="auto-footer"><button type="button" class="btn btn-outline" id="labelEditCancel">Anuluj</button><button type="submit" class="btn btn-primary">Zapisz zmiany</button></div></form>
+</dialog>
+<script src="spozywcze.js"></script><script src="03-automatyczny.js"></script></body>
+</html>
